@@ -2,15 +2,16 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 permissions:
   contents: read
 
-env:
-  pnpm_config_pm_on_fail: ignore
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   quality:
@@ -24,8 +25,7 @@ jobs:
         uses: biomejs/setup-biome@v2.8.0
       - name: Run Biome
         run: biome ci .
-
-  types:
+  typecheck:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -37,17 +37,16 @@ jobs:
           cache: true
       - name: Run type check
         run: pnpm run compile
-
   build:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - browser: Chrome
+          - browser: chrome
             script: build
-          - browser: Firefox
+          - browser: firefox
             script: build:firefox
-    name: Build (${{ matrix.browser }})
+    name: build (${{ matrix.browser }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
