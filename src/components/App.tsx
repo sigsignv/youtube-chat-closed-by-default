@@ -1,35 +1,31 @@
 import { createSignal, onMount } from "solid-js";
 import { liveChatBehaviorStorage } from "~/utils/storage";
-import type { LiveChatBehavior } from "~/utils/types";
 
 export default function App() {
-  const [liveChatBehavior, setLiveChatBehavior] =
-    createSignal<LiveChatBehavior>("forceCollapsed");
+  const [closedByDefault, setClosedByDefault] = createSignal(true);
 
   onMount(async () => {
     liveChatBehaviorStorage.watch((newValue) => {
-      setLiveChatBehavior(newValue);
+      setClosedByDefault(newValue === "forceCollapsed");
     });
 
     const behavior = await liveChatBehaviorStorage.getValue();
-    setLiveChatBehavior(behavior);
+    setClosedByDefault(behavior === "forceCollapsed");
   });
 
   return (
     <div>
       <label>
-        Live Chat:
-        <select
-          value={liveChatBehavior()}
+        <input
+          type="checkbox"
+          checked={closedByDefault()}
           onChange={(e) =>
             liveChatBehaviorStorage.setValue(
-              e.currentTarget.value as LiveChatBehavior,
+              e.currentTarget.checked ? "forceCollapsed" : "forceExpanded",
             )
           }
-        >
-          <option value="forceExpanded">Always expanded</option>
-          <option value="forceCollapsed">Always collapsed</option>
-        </select>
+        />
+        Start closed
       </label>
     </div>
   );
