@@ -14,7 +14,7 @@ export default defineUnlistedScript(async () => {
       closedByDefault = event.detail;
     }
   };
-  script.addEventListener("extension:closedByDefault", handler);
+  script.addEventListener("sync", handler);
 
   const dispose = onLiveChatRendererReady((r) => {
     r.initialDisplayState = closedByDefault
@@ -24,8 +24,8 @@ export default defineUnlistedScript(async () => {
 
   const shutdown = () => {
     dispose();
-    script.removeEventListener("extension:closedByDefault", handler);
+    script.removeEventListener("sync", handler);
   };
 
-  script.addEventListener("extension:shutdown", shutdown, { once: true });
+  script.addEventListener("exit", shutdown, { once: true });
 });

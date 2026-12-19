@@ -11,7 +11,7 @@ export default defineContentScript({
       modifyScript: (script) => {
         const unwatch = closedByDefaultStorage.watch((newValue) => {
           script.dispatchEvent(
-            new CustomEvent("extension:closedByDefault", {
+            new CustomEvent("sync", {
               detail: newValue,
             }),
           );
@@ -22,13 +22,13 @@ export default defineContentScript({
 
     const closedByDefault = await closedByDefaultStorage.getValue();
     script.dispatchEvent(
-      new CustomEvent("extension:closedByDefault", {
+      new CustomEvent("sync", {
         detail: closedByDefault,
       }),
     );
 
     ctx.onInvalidated(() => {
-      script.dispatchEvent(new Event("extension:shutdown"));
+      script.dispatchEvent(new Event("exit"));
     });
   },
 });
