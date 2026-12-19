@@ -1,8 +1,8 @@
 {
-  "name": "youtube-live-chat-defaults",
+  "name": "youtube-chat-closed-by-default",
   "version": "0.3.0",
   "private": true,
-  "description": "Sets the default visibility of YouTube Live Chat.",
+  "description": "Makes YouTube live chat start closed.",
   "license": "Apache-2.0",
   "author": "Sigsign <sig@signote.cc>",
   "type": "module",

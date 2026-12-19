@@ -1,6 +1,6 @@
-# YouTube Live Chat Defaults
+# YouTube Chat Closed by Default
 
-A browser extension that sets the default visibility of YouTube Live Chat.
+A browser extension that makes YouTube live chat start closed.
 
 ## Overview
 

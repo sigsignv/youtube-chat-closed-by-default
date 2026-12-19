@@ -3,7 +3,7 @@ import { defineConfig, type UserManifest } from "wxt";
 export default defineConfig({
   manifest: ({ browser }) => {
     const baseManifest: UserManifest = {
-      name: "YouTube Live Chat Defaults",
+      name: "YouTube Chat Closed by Default",
       permissions: ["storage"],
       web_accessible_resources: [
         {
@@ -15,7 +15,7 @@ export default defineConfig({
     const firefoxManifest: UserManifest = {
       browser_specific_settings: {
         gecko: {
-          id: "live-chat-defaults@signote.cc",
+          id: "chat-closed-by-default@signote.cc",
           data_collection_permissions: {
             required: ["none"],
           },
