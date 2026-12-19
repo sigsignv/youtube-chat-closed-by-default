@@ -1,29 +1,30 @@
-import { createSignal, onMount } from "solid-js";
+import { createSignal, onCleanup, onMount } from "solid-js";
 import { closedByDefaultStorage } from "~/utils/storage";
 
 export default function App() {
   const [closedByDefault, setClosedByDefault] = createSignal(true);
 
   onMount(async () => {
-    closedByDefaultStorage.watch((newValue) => {
-      setClosedByDefault(newValue);
-    });
+    const unwatch = closedByDefaultStorage.watch(setClosedByDefault);
+    onCleanup(unwatch);
 
     setClosedByDefault(await closedByDefaultStorage.getValue());
   });
 
   return (
-    <div>
+    <>
       <label>
         <input
           type="checkbox"
+          aria-describedby="chat-description"
           checked={closedByDefault()}
           onChange={(e) =>
             closedByDefaultStorage.setValue(e.currentTarget.checked)
           }
         />
-        Start closed
+        Start with live chat closed
       </label>
-    </div>
+      <p id="chat-description">When unchecked, live chat starts open.</p>
+    </>
   );
 }

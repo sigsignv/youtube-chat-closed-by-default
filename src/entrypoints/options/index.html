@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="manifest.open_in_tab" content="false" />
+    <title>YouTube Chat Closed by Default</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        color: CanvasText;
+        background: Canvas;
+        font: 14px/1.5 system-ui, sans-serif;
+        margin: 1rem;
+      }
+      label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      input {
+        width: 1rem;
+        height: 1rem;
+        margin: 0;
+        cursor: inherit;
+      }
+      p {
+        margin: 0.25rem 0 0;
+        margin-inline-start: 1.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="root"></main>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>
