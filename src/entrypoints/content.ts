@@ -7,28 +7,19 @@ export default defineContentScript({
   allFrames: false,
 
   async main(ctx) {
-    const { script } = await injectScript("/injected.js", {
-      modifyScript: (script) => {
-        const unwatch = closedByDefaultStorage.watch((newValue) => {
-          script.dispatchEvent(
-            new CustomEvent("sync", {
-              detail: newValue,
-            }),
-          );
-        });
-        ctx.onInvalidated(unwatch);
-      },
-    });
+    const { script } = await injectScript("/injected.js");
 
-    const closedByDefault = await closedByDefaultStorage.getValue();
-    script.dispatchEvent(
-      new CustomEvent("sync", {
-        detail: closedByDefault,
-      }),
-    );
+    const sync = (value: boolean) => {
+      script.dispatchEvent(new CustomEvent("sync", { detail: value }));
+    };
+
+    const unwatch = closedByDefaultStorage.watch(sync);
 
     ctx.onInvalidated(() => {
+      unwatch();
       script.dispatchEvent(new Event("exit"));
     });
+
+    sync(await closedByDefaultStorage.getValue());
   },
 });
