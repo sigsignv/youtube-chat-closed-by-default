@@ -22,8 +22,6 @@ export default defineUnlistedScript(async () => {
 
   const dispose = onLiveChatRendererReady((r) => {
     switch (liveChatBehavior) {
-      case "followDefault":
-        break;
       case "forceCollapsed":
         if (r.initialDisplayState === "LIVE_CHAT_DISPLAY_STATE_EXPANDED") {
           r.initialDisplayState = "LIVE_CHAT_DISPLAY_STATE_COLLAPSED";

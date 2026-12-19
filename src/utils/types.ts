@@ -1,10 +1,6 @@
 import * as v from "valibot";
 
-const liveChatBehaviorSchema = v.picklist([
-  "followDefault",
-  "forceCollapsed",
-  "forceExpanded",
-]);
+const liveChatBehaviorSchema = v.picklist(["forceCollapsed", "forceExpanded"]);
 
 export type LiveChatBehavior = v.InferOutput<typeof liveChatBehaviorSchema>;
 
