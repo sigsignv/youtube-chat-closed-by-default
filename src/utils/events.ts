@@ -2,7 +2,7 @@ import * as v from "valibot";
 
 declare global {
   interface DocumentEventMap {
-    "yt-page-data-fetched": CustomEvent<PageDataDetail>;
+    "yt-page-data-fetched": CustomEvent<unknown>;
   }
 }
 
@@ -12,8 +12,6 @@ const LiveChatRendererSchema = v.object({
     "LIVE_CHAT_DISPLAY_STATE_COLLAPSED",
   ]),
 });
-
-export type LiveChatRenderer = v.InferOutput<typeof LiveChatRendererSchema>;
 
 const PageDataDetailSchema = v.object({
   pageData: v.object({
@@ -30,27 +28,22 @@ const PageDataDetailSchema = v.object({
   }),
 });
 
-type PageDataDetail = v.InferOutput<typeof PageDataDetailSchema>;
+type LiveChatRenderer = v.InferOutput<typeof LiveChatRendererSchema>;
 
-type Disposer = () => void;
+type Unsubscribe = () => void;
 
 export function onLiveChatRendererReady(
   callback: (liveChatRenderer: LiveChatRenderer) => void,
-): Disposer {
-  const listener = (ev: CustomEvent<PageDataDetail>) => {
-    const parsed = v.safeParse(PageDataDetailSchema, ev.detail);
-    if (!parsed.success) {
+): Unsubscribe {
+  const listener = (ev: CustomEvent<unknown>) => {
+    if (!v.is(PageDataDetailSchema, ev.detail)) {
       return;
     }
 
-    try {
-      const { liveChatRenderer } =
-        ev.detail.pageData.response.contents.twoColumnWatchNextResults
-          .conversationBar;
-      callback(liveChatRenderer);
-    } catch (ex) {
-      console.error(ex);
-    }
+    const { liveChatRenderer } =
+      ev.detail.pageData.response.contents.twoColumnWatchNextResults
+        .conversationBar;
+    callback(liveChatRenderer);
   };
 
   document.addEventListener("yt-page-data-fetched", listener);

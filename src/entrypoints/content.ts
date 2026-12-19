@@ -1,5 +1,5 @@
 import { defineContentScript, injectScript } from "#imports";
-import { liveChatBehaviorStorage } from "~/utils/storage";
+import { closedByDefaultStorage } from "~/utils/storage";
 
 export default defineContentScript({
   matches: ["https://www.youtube.com/*"],
@@ -7,28 +7,19 @@ export default defineContentScript({
   allFrames: false,
 
   async main(ctx) {
-    const { script } = await injectScript("/injected.js", {
-      modifyScript: (script) => {
-        const unwatch = liveChatBehaviorStorage.watch((newValue) => {
-          script.dispatchEvent(
-            new CustomEvent("extension:liveChatBehavior", {
-              detail: newValue,
-            }),
-          );
-        });
-        ctx.onInvalidated(unwatch);
-      },
-    });
+    const { script } = await injectScript("/injected.js");
 
-    const currentBehavior = await liveChatBehaviorStorage.getValue();
-    script.dispatchEvent(
-      new CustomEvent("extension:liveChatBehavior", {
-        detail: currentBehavior,
-      }),
-    );
+    const sync = (value: boolean) => {
+      script.dispatchEvent(new CustomEvent("sync", { detail: value }));
+    };
+
+    const unwatch = closedByDefaultStorage.watch(sync);
 
     ctx.onInvalidated(() => {
-      script.dispatchEvent(new Event("extension:shutdown"));
+      unwatch();
+      script.dispatchEvent(new Event("exit"));
     });
+
+    sync(await closedByDefaultStorage.getValue());
   },
 });

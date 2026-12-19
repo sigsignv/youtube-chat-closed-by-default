@@ -1,52 +1,30 @@
 import { defineUnlistedScript } from "#imports";
 import { onLiveChatRendererReady } from "~/utils/events";
-import { isLiveChatBehavior, type LiveChatBehavior } from "~/utils/types";
 
-export default defineUnlistedScript(async () => {
+export default defineUnlistedScript(() => {
   const script = document.currentScript;
   if (!script) {
-    throw new Error("Script element not found");
+    return;
   }
 
-  let liveChatBehavior: LiveChatBehavior = "followDefault";
+  let closedByDefault = true;
 
-  const handler = (event: Event) => {
-    if (event instanceof CustomEvent) {
-      const maybeLiveChatBehavior = event.detail;
-      if (isLiveChatBehavior(maybeLiveChatBehavior)) {
-        liveChatBehavior = maybeLiveChatBehavior;
-      }
+  const sync = (event: Event) => {
+    if (event instanceof CustomEvent && typeof event.detail === "boolean") {
+      closedByDefault = event.detail;
     }
   };
-  script.addEventListener("extension:liveChatBehavior", handler);
+  script.addEventListener("sync", sync);
 
-  const dispose = onLiveChatRendererReady((r) => {
-    switch (liveChatBehavior) {
-      case "followDefault":
-        break;
-      case "forceCollapsed":
-        if (r.initialDisplayState === "LIVE_CHAT_DISPLAY_STATE_EXPANDED") {
-          r.initialDisplayState = "LIVE_CHAT_DISPLAY_STATE_COLLAPSED";
-          console.debug("Collapsed live chat");
-        }
-        break;
-      case "forceExpanded":
-        if (r.initialDisplayState === "LIVE_CHAT_DISPLAY_STATE_COLLAPSED") {
-          r.initialDisplayState = "LIVE_CHAT_DISPLAY_STATE_EXPANDED";
-          console.debug("Expanded live chat");
-        }
-        break;
-      default: {
-        const _unreachableCheck: never = liveChatBehavior;
-        break;
-      }
-    }
+  const unsubscribe = onLiveChatRendererReady((r) => {
+    r.initialDisplayState = closedByDefault
+      ? "LIVE_CHAT_DISPLAY_STATE_COLLAPSED"
+      : "LIVE_CHAT_DISPLAY_STATE_EXPANDED";
   });
 
-  const shutdown = () => {
-    dispose();
-    script.removeEventListener("extension:liveChatBehavior", handler);
+  const exit = () => {
+    unsubscribe();
+    script.removeEventListener("sync", sync);
   };
-
-  script.addEventListener("extension:shutdown", shutdown, { once: true });
+  script.addEventListener("exit", exit, { once: true });
 });

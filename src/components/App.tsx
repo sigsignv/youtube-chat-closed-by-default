@@ -1,37 +1,30 @@
-import { createSignal, onMount } from "solid-js";
-import { liveChatBehaviorStorage } from "~/utils/storage";
-import type { LiveChatBehavior } from "~/utils/types";
+import { createSignal, onCleanup, onMount } from "solid-js";
+import { closedByDefaultStorage } from "~/utils/storage";
 
 export default function App() {
-  const [liveChatBehavior, setLiveChatBehavior] =
-    createSignal<LiveChatBehavior>("followDefault");
+  const [closedByDefault, setClosedByDefault] = createSignal(true);
 
   onMount(async () => {
-    liveChatBehaviorStorage.watch((newValue) => {
-      setLiveChatBehavior(newValue);
-    });
+    const unwatch = closedByDefaultStorage.watch(setClosedByDefault);
+    onCleanup(unwatch);
 
-    const behavior = await liveChatBehaviorStorage.getValue();
-    setLiveChatBehavior(behavior);
+    setClosedByDefault(await closedByDefaultStorage.getValue());
   });
 
   return (
-    <div>
+    <>
       <label>
-        Live Chat:
-        <select
-          value={liveChatBehavior()}
+        <input
+          type="checkbox"
+          aria-describedby="chat-description"
+          checked={closedByDefault()}
           onChange={(e) =>
-            liveChatBehaviorStorage.setValue(
-              e.currentTarget.value as LiveChatBehavior,
-            )
+            closedByDefaultStorage.setValue(e.currentTarget.checked)
           }
-        >
-          <option value="followDefault">Follow default</option>
-          <option value="forceExpanded">Always expanded</option>
-          <option value="forceCollapsed">Always collapsed</option>
-        </select>
+        />
+        Start with live chat closed
       </label>
-    </div>
+      <p id="chat-description">When unchecked, live chat starts open.</p>
+    </>
   );
 }

@@ -2,11 +2,13 @@
 
 A browser extension that makes YouTube live chat start closed.
 
-## Overview
+## Options
 
-Choose how YouTube Live Chat starts: follow YouTube's default, start expanded, or start collapsed.
+Choose whether live chat always starts closed or open.
 
-Your choice is saved locally and applied automatically.
+**Start with live chat closed** is enabled by default. Uncheck it in the extension's options to have live chat always start open.
+
+To restore YouTube's default behavior, disable the extension.
 
 ## Development
 
@@ -36,7 +38,7 @@ $ pnpm run zip:firefox
 
 ## Acknowledgements
 
-Thanks to lbmaian for the original userscript ([youtube-hide-livechat.user.js](https://gist.github.com/lbmaian/94824cef728917a53d3c6e6ea885469c)); this repository is an independent implementation inspired by that work.
+Thanks to lbmaian for the original userscript, [youtube-hide-livechat.user.js](https://gist.github.com/lbmaian/94824cef728917a53d3c6e6ea885469c). This extension is an independent implementation inspired by that work.
 
 ## License
 
