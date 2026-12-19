@@ -1,9 +1,8 @@
 import { storage } from "#imports";
-import type { LiveChatBehavior } from "./types";
 
-export const liveChatBehaviorStorage = storage.defineItem<LiveChatBehavior>(
-  "local:liveChatBehavior",
+export const closedByDefaultStorage = storage.defineItem<boolean>(
+  "local:closedByDefault",
   {
-    fallback: "forceCollapsed",
+    fallback: true,
   },
 );

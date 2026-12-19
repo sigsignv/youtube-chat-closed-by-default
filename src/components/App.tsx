@@ -1,16 +1,15 @@
 import { createSignal, onMount } from "solid-js";
-import { liveChatBehaviorStorage } from "~/utils/storage";
+import { closedByDefaultStorage } from "~/utils/storage";
 
 export default function App() {
   const [closedByDefault, setClosedByDefault] = createSignal(true);
 
   onMount(async () => {
-    liveChatBehaviorStorage.watch((newValue) => {
-      setClosedByDefault(newValue === "forceCollapsed");
+    closedByDefaultStorage.watch((newValue) => {
+      setClosedByDefault(newValue);
     });
 
-    const behavior = await liveChatBehaviorStorage.getValue();
-    setClosedByDefault(behavior === "forceCollapsed");
+    setClosedByDefault(await closedByDefaultStorage.getValue());
   });
 
   return (
@@ -20,9 +19,7 @@ export default function App() {
           type="checkbox"
           checked={closedByDefault()}
           onChange={(e) =>
-            liveChatBehaviorStorage.setValue(
-              e.currentTarget.checked ? "forceCollapsed" : "forceExpanded",
-            )
+            closedByDefaultStorage.setValue(e.currentTarget.checked)
           }
         />
         Start closed
