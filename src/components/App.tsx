@@ -4,7 +4,7 @@ import type { LiveChatBehavior } from "~/utils/types";
 
 export default function App() {
   const [liveChatBehavior, setLiveChatBehavior] =
-    createSignal<LiveChatBehavior>("followDefault");
+    createSignal<LiveChatBehavior>("forceCollapsed");
 
   onMount(async () => {
     liveChatBehaviorStorage.watch((newValue) => {

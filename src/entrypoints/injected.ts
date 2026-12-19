@@ -8,7 +8,7 @@ export default defineUnlistedScript(async () => {
     throw new Error("Script element not found");
   }
 
-  let liveChatBehavior: LiveChatBehavior = "followDefault";
+  let liveChatBehavior: LiveChatBehavior = "forceCollapsed";
 
   const handler = (event: Event) => {
     if (event instanceof CustomEvent) {
