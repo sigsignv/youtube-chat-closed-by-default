@@ -27,7 +27,6 @@ export default function App() {
             )
           }
         >
-          <option value="followDefault">Follow default</option>
           <option value="forceExpanded">Always expanded</option>
           <option value="forceCollapsed">Always collapsed</option>
         </select>
