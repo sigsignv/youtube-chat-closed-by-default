@@ -1,31 +1,30 @@
 import { defineUnlistedScript } from "#imports";
 import { onLiveChatRendererReady } from "~/utils/events";
 
-export default defineUnlistedScript(async () => {
+export default defineUnlistedScript(() => {
   const script = document.currentScript;
   if (!script) {
-    throw new Error("Script element not found");
+    return;
   }
 
   let closedByDefault = true;
 
-  const handler = (event: Event) => {
+  const sync = (event: Event) => {
     if (event instanceof CustomEvent && typeof event.detail === "boolean") {
       closedByDefault = event.detail;
     }
   };
-  script.addEventListener("sync", handler);
+  script.addEventListener("sync", sync);
 
-  const dispose = onLiveChatRendererReady((r) => {
+  const unsubscribe = onLiveChatRendererReady((r) => {
     r.initialDisplayState = closedByDefault
       ? "LIVE_CHAT_DISPLAY_STATE_COLLAPSED"
       : "LIVE_CHAT_DISPLAY_STATE_EXPANDED";
   });
 
-  const shutdown = () => {
-    dispose();
-    script.removeEventListener("sync", handler);
+  const exit = () => {
+    unsubscribe();
+    script.removeEventListener("sync", sync);
   };
-
-  script.addEventListener("exit", shutdown, { once: true });
+  script.addEventListener("exit", exit, { once: true });
 });
