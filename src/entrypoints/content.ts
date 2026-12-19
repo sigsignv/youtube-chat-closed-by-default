@@ -11,8 +11,8 @@ export default defineContentScript({
       modifyScript: (script) => {
         const unwatch = liveChatBehaviorStorage.watch((newValue) => {
           script.dispatchEvent(
-            new CustomEvent("extension:liveChatBehavior", {
-              detail: newValue,
+            new CustomEvent("extension:closedByDefault", {
+              detail: newValue === "forceCollapsed",
             }),
           );
         });
@@ -22,8 +22,8 @@ export default defineContentScript({
 
     const currentBehavior = await liveChatBehaviorStorage.getValue();
     script.dispatchEvent(
-      new CustomEvent("extension:liveChatBehavior", {
-        detail: currentBehavior,
+      new CustomEvent("extension:closedByDefault", {
+        detail: currentBehavior === "forceCollapsed",
       }),
     );
 

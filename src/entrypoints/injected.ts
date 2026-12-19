@@ -1,6 +1,5 @@
 import { defineUnlistedScript } from "#imports";
 import { onLiveChatRendererReady } from "~/utils/events";
-import { isLiveChatBehavior } from "~/utils/types";
 
 export default defineUnlistedScript(async () => {
   const script = document.currentScript;
@@ -11,11 +10,11 @@ export default defineUnlistedScript(async () => {
   let closedByDefault = true;
 
   const handler = (event: Event) => {
-    if (event instanceof CustomEvent && isLiveChatBehavior(event.detail)) {
-      closedByDefault = event.detail === "forceCollapsed";
+    if (event instanceof CustomEvent && typeof event.detail === "boolean") {
+      closedByDefault = event.detail;
     }
   };
-  script.addEventListener("extension:liveChatBehavior", handler);
+  script.addEventListener("extension:closedByDefault", handler);
 
   const dispose = onLiveChatRendererReady((r) => {
     r.initialDisplayState = closedByDefault
@@ -25,7 +24,7 @@ export default defineUnlistedScript(async () => {
 
   const shutdown = () => {
     dispose();
-    script.removeEventListener("extension:liveChatBehavior", handler);
+    script.removeEventListener("extension:closedByDefault", handler);
   };
 
   script.addEventListener("extension:shutdown", shutdown, { once: true });
